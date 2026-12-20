@@ -1,0 +1,9 @@
+# Old WordPress.com URLs
+/2026/01/27/january-2026-4-5m-grant-award/  /progress/  301
+/2024/09/25/hello-world/  /  301
+/category/uncategorized/  /  301
+/feed/  /  301
+/author/*  /  301
+# Keep build tooling out of the public site
+/tools/*  /  302
+/README.md  /  302
