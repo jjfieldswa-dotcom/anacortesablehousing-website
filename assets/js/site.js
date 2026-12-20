@@ -3,16 +3,7 @@
   var t=document.querySelector('.menu-toggle'),n=document.getElementById('site-nav');
   if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){n.classList.remove('open');t.setAttribute('aria-expanded','false');t.focus()}})}
-  // Click-to-load videos (keeps pages light, no third-party load until play)
-  document.querySelectorAll('.video button[data-embed]').forEach(function(b){
-    b.addEventListener('click',function(){
-      var f=document.createElement('iframe');
-      f.src=b.dataset.embed;f.title=b.dataset.title||'Video';f.allow='autoplay; fullscreen; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';
-      b.replaceWith(f);
-    });
-  });
-  // On-site video modal: links with data-modal-embed open the publisher's embed player in a dialog.
-  // Without JS (or if the embed is blocked) the link still goes to the source page.
+  // On-site video modal: poster buttons open the video player in a dialog.
   var dlg=null,opener=null;
   function buildDialog(){
     dlg=document.createElement('dialog');dlg.className='vmodal';dlg.setAttribute('aria-label','Video player');
@@ -22,16 +13,16 @@
     dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
     dlg.addEventListener('close',function(){dlg.querySelector('.vmodal-stage').innerHTML='';document.documentElement.classList.remove('modal-open');if(opener)opener.focus()});
   }
-  document.querySelectorAll('a[data-modal-embed]').forEach(function(a){
+  document.querySelectorAll('a[data-modal-embed],.video button[data-embed]').forEach(function(a){
     a.addEventListener('click',function(e){
-      if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
-      if(typeof HTMLDialogElement==='undefined')return;
+      if(a.tagName==='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0))return;
+      if(typeof HTMLDialogElement==='undefined'){if(a.tagName==='BUTTON'){var u=a.dataset.embed.replace('embed/','v/').split('?')[0];window.open(u,'_blank','noopener')}return}
       e.preventDefault();opener=a;if(!dlg)buildDialog();
       var title=a.dataset.title||'Video';
       dlg.querySelector('.vmodal-title').textContent=title;
-      dlg.querySelector('.vmodal-src').href=a.dataset.source||a.href;
+      var src=a.dataset.source||(a.tagName==='A'?a.href:'');var sl=dlg.querySelector('.vmodal-foot');sl.hidden=!src;if(src)dlg.querySelector('.vmodal-src').href=src;
       var f=document.createElement('iframe');
-      f.src=a.dataset.modalEmbed;f.title=title;f.allow='autoplay; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+      f.src=a.dataset.modalEmbed||a.dataset.embed;f.title=title;f.allow='autoplay; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
       var st=dlg.querySelector('.vmodal-stage');st.innerHTML='';st.appendChild(f);
       document.documentElement.classList.add('modal-open');dlg.showModal();
     });
